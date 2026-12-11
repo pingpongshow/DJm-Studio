@@ -1,12 +1,11 @@
 #!/bin/sh
-# Builds Marquee DJ for distribution outside the App Store: archives it (universal, Developer ID,
-# hardened runtime), wraps it in Marquee-DJ-<version>.dmg, and notarises it when the keychain
-# profile `marquee-notary` works (see apple/scripts/make-mac-dmg.sh). Without it the DMG is still
-# built and signed, and this says so.
+# Builds DJm Studio for distribution outside the App Store: archives it (universal, Developer ID,
+# hardened runtime), wraps it in DJm-Studio-<version>.dmg, and notarises it when the keychain
+# profile `marquee-notary` works. Without it the DMG is still built and signed, and this says so.
 #
-#   DJ/scripts/make-dj-dmg.sh <version>
+#   scripts/make-dmg.sh <version>
 #
-# It's written to DJ/build/release, or $MARQUEE_DMG_DIR.
+# It's written to build/release, or $DMG_DIR.
 set -eu
 
 VERSION="${1:-}"
@@ -19,19 +18,23 @@ IDENTITY="Developer ID Application: Stephen Packer (64L6B86X7S)"
 TEAM="64L6B86X7S"
 PROFILE="marquee-notary"
 DJ_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="${MARQUEE_DMG_DIR:-$DJ_DIR/build/release}"
-DMG="$OUT/Marquee-DJ-$VERSION.dmg"
-ARCHIVE="$OUT/MarqueeDJ.xcarchive"
+OUT="${DMG_DIR:-$DJ_DIR/build/release}"
+DMG="$OUT/DJm-Studio-$VERSION.dmg"
+ARCHIVE="$OUT/DJmStudio.xcarchive"
 STAGE="$OUT/dmg"
 
 cd "$DJ_DIR"
+if [ ! -d Marquee/apple/MarqueeKit ]; then
+  echo "error: no Marquee submodule. Run: git submodule update --init" >&2
+  exit 1
+fi
 if [ ! -d Models/HTDemucs.mlpackage ]; then
-  echo "error: no stems model. Make it first: python DJ/scripts/make-stems-model.py (see the script for its packages)." >&2
+  echo "error: no stems model. Make it first: python scripts/make-stems-model.py (see the script for its packages)." >&2
   exit 1
 fi
 xcodegen generate >/dev/null
 
-BUILT_VERSION="$(xcodebuild -project MarqueeDJ.xcodeproj -scheme MarqueeDJ -showBuildSettings 2>/dev/null | awk -F' = ' '/ MARKETING_VERSION = /{print $2; exit}')"
+BUILT_VERSION="$(xcodebuild -project DJmStudio.xcodeproj -scheme DJmStudio -showBuildSettings 2>/dev/null | awk -F' = ' '/ MARKETING_VERSION = /{print $2; exit}')"
 if [ "$BUILT_VERSION" != "$VERSION" ]; then
   echo "note: project.yml's MARKETING_VERSION is $BUILT_VERSION; the DMG is named $VERSION." >&2
 fi
@@ -41,8 +44,8 @@ rm -rf "$ARCHIVE" "$STAGE" "$DMG"
 
 echo "== Archiving (arm64 and x86_64)"
 xcodebuild archive \
-  -project MarqueeDJ.xcodeproj \
-  -scheme MarqueeDJ \
+  -project DJmStudio.xcodeproj \
+  -scheme DJmStudio \
   -configuration Release \
   -destination 'generic/platform=macOS' \
   -archivePath "$ARCHIVE" \
@@ -57,19 +60,19 @@ xcodebuild archive \
   OTHER_CODE_SIGN_FLAGS="--timestamp" \
   -quiet
 
-APP="$ARCHIVE/Products/Applications/Marquee DJ.app"
+APP="$ARCHIVE/Products/Applications/DJm Studio.app"
 [ -d "$APP" ] || { echo "error: no app in the archive" >&2; exit 1; }
 
 echo "== Checking the signature"
 codesign --verify --deep --strict --verbose=1 "$APP"
 codesign -dv "$APP" 2>&1 | grep -E 'Authority=Developer ID Application|flags=|Timestamp=' || true
-lipo -info "$APP/Contents/MacOS/Marquee DJ"
+lipo -info "$APP/Contents/MacOS/DJm Studio"
 
 echo "== Making the disk image"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/Marquee DJ.app"
+ditto "$APP" "$STAGE/DJm Studio.app"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -quiet -volname "Marquee DJ" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
+hdiutil create -quiet -volname "DJm Studio" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 rm -rf "$STAGE"
 codesign --force --sign "$IDENTITY" --timestamp "$DMG"
 codesign --verify --verbose=1 "$DMG"

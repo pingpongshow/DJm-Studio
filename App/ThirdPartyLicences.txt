@@ -1,4 +1,4 @@
-Marquee DJ includes the following third-party work.
+DJm Studio includes the following third-party work.
 
 Demucs (htdemucs), for separating tracks into stems
 https://github.com/facebookresearch/demucs

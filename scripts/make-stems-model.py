@@ -1,9 +1,9 @@
-"""Makes the stems model for Marquee DJ (DJ-10): Demucs htdemucs (MIT) as Core ML.
+"""Makes the stems model for DJm Studio (DJ-10): Demucs htdemucs (MIT) as Core ML.
 
     python3.12 -m venv venv && venv/bin/pip install torch demucs coremltools soundfile
-    venv/bin/python DJ/scripts/make-stems-model.py [--check file.flac]
+    venv/bin/python scripts/make-stems-model.py [--check file.flac]
 
-Writes DJ/Models/HTDemucs.mlpackage, which the app bundles (git-ignored: it's made, not
+Writes Models/HTDemucs.mlpackage, which the app bundles (git-ignored: it's made, not
 written). Without it the app builds and runs, with stems unavailable.
 
 Core ML has no complex numbers, so the model is htdemucs's network only: it takes one 7.8 s
@@ -16,7 +16,7 @@ Stems are in Demucs's order: drums, bass, other, vocals.
 Weights are 16-bit (about 100 MB). 8-bit weights halve that but change the drums audibly
 (they matched PyTorch to only 23 dB, against 57 dB at 16-bit), so they aren't used.
 --check compares the model with PyTorch's htdemucs on a minute of a track, and writes a test
-vector (DJ/Models/stems-check.bin) the engine's tests use to check the Swift side.
+vector (Models/stems-check.bin) the engine's tests use to check the Swift side.
 """
 
 import argparse

@@ -524,7 +524,13 @@ final class AppModel {
         if let set = setModel.fileURL {
             folder = set.deletingLastPathComponent()
         } else {
-            folder = FileManager.default.urls(for: .musicDirectory, in: .userDomainMask)[0].appending(path: "Marquee DJ Recordings")
+            let music = FileManager.default.urls(for: .musicDirectory, in: .userDomainMask)[0]
+            folder = music.appending(path: "DJm Studio Recordings")
+            // Recordings made while the app was Marquee DJ move with it.
+            let old = music.appending(path: "Marquee DJ Recordings")
+            if !FileManager.default.fileExists(atPath: folder.path), FileManager.default.fileExists(atPath: old.path) {
+                try? FileManager.default.moveItem(at: old, to: folder)
+            }
         }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let stamp = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash).time(includingFractionalSeconds: false).timeSeparator(.omitted))

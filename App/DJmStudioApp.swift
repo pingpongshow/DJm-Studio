@@ -3,13 +3,13 @@ import DJEngine
 import SwiftUI
 
 @main
-struct MarqueeDJApp: App {
+struct DJmStudioApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var app = AppModel()
     @State private var showShortcuts = false
 
     var body: some Scene {
-        Window("Marquee DJ", id: "main") {
+        Window("DJm Studio", id: "main") {
             RootView()
                 .environment(app)
                 .frame(minWidth: 1100, minHeight: 700)

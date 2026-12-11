@@ -122,7 +122,7 @@ final class MIDIController {
     }
 
     private func setUp() {
-        let status = MIDIClientCreateWithBlock("Marquee DJ" as CFString, &client) { [weak self] _ in
+        let status = MIDIClientCreateWithBlock("DJm Studio" as CFString, &client) { [weak self] _ in
             Task { @MainActor in self?.connectAll() }
         }
         guard status == noErr else { return }

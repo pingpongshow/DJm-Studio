@@ -6,7 +6,7 @@ import Foundation
 /// Separates a track into stems on this Mac (DJ-10) with Demucs htdemucs (MIT) as Core ML,
 /// on the GPU: about 30 times faster than the track plays on an M2 Max. Nothing leaves the Mac.
 ///
-/// The model is htdemucs's network only (DJ/scripts/make-stems-model.py); this does the rest
+/// The model is htdemucs's network only (scripts/make-stems-model.py); this does the rest
 /// exactly as Demucs 4 does: the whole track normalised, 7.8 s segments overlapping by a
 /// quarter and cross-faded with a triangle, each segment's STFT (4096 points, hop 1024, the
 /// spectrogram's real and imaginary parts as channels) in, and its inverse out.
