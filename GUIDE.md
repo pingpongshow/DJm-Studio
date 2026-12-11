@@ -336,13 +336,15 @@ A set is the DJ app's own document: its tracks in order, the transitions between
 
 - **Making one:**
   - **New Set** (⌘N), then drag tracks in, or use **Add to set** anywhere.
-  - Or **Build with AI…**: pick a length, a mix style and a shape, or type a request. To start from a particular track, right-click it and choose **Build a set from this track…**. The AI picks tracks that flow into each other, following the energy arc, and you can edit everything afterwards.
+  - Or **Build with AI…**: pick a length, a mix style and a shape, or type a request. To start from a particular track, right-click it and choose **Build a set from this track…**. The AI picks tracks that flow into each other, following the energy arc, and you can edit everything afterwards. A built set takes the place of the open one: ⌘Z brings back an unsaved one, and a saved one is saved first. If Autopilot is playing a set, it moves on to the new one, mixing in its first track from the one playing.
+  - **Clear** takes every track out of the open set (⌘Z brings them back).
 - **The set's shape:** a chart above the list shows each track as a bar as high as its energy and coloured by its key, the tempo as a dotted line, and the goal's arc dashed behind. A warning sign marks a weak transition (keys that clash, a tempo jump of more than 6 %, or a big jump or drop in energy). Hover over it for why, and click it to open that transition.
 - **Editing:** reorder tracks, remove them, swap one for the selected or playing track, add notes, and set each transition's length and moves. **Keep deck A's hot cues in the set** saves a deck's cues with the set's copy of the track. ⌘Z undoes.
 - **Playing it:**
   - **As written:** Autopilot performs it exactly.
   - **As a guide:** the next track is loaded for you and you mix.
   - **Adapted:** the AI may change tracks to fit how it's going.
+  - Autopilot plays the set as it was when it started. To play your edits, choose **Play** again.
 
 ## Recording
 

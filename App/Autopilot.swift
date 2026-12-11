@@ -39,6 +39,9 @@ final class Autopilot {
     @ObservationIgnored unowned let app: AppModel
     private(set) var running = false
     private(set) var source: Source = .goal
+    /// The set being played, as it was when it started: editing or replacing the open set
+    /// doesn't change what's playing (start it again for that).
+    @ObservationIgnored private var playingSet = SetFile()
     private(set) var queue: [Planned] = []
     private(set) var preparedIDs: Set<Int64> = []
     @ObservationIgnored private var prepared: [Int64: PreparedTrack] = [:]
@@ -99,13 +102,13 @@ final class Autopilot {
 
     /// The mix style in use: a playing set's own, or the app's.
     var style: MixStyle {
-        if running, case .set = source, let m = MixStyle(rawValue: app.setModel.file.mixStyle ?? "") { return m }
+        if running, case .set = source, let m = MixStyle(rawValue: playingSet.mixStyle ?? "") { return m }
         return app.mixStyle
     }
 
     /// Mashups in use: a playing set's own choice, or the app's.
     var mashups: MashupMode {
-        if running, case .set = source, let m = MashupMode(rawValue: app.setModel.file.mashups ?? "") { return m }
+        if running, case .set = source, let m = MashupMode(rawValue: playingSet.mashups ?? "") { return m }
         return app.mashups
     }
 
@@ -118,10 +121,11 @@ final class Autopilot {
         startedAt = startedAt ?? Date()
         if case .set = source {
             setIndex = 0
-            queue = app.setModel.file.tracks.enumerated().compactMap { i, st in
+            playingSet = app.setModel.file
+            queue = playingSet.tracks.enumerated().compactMap { i, st in
                 app.setModel.info[st.itemID].map { Planned(track: $0, reasons: st.notes.isEmpty ? [] : [st.notes], setIndex: i) }
             }
-            if let g = app.setModel.file.goal { arc = g }
+            if let g = playingSet.goal { arc = g }
         }
         status = "Starting"
         step()
@@ -518,7 +522,7 @@ final class Autopilot {
         var moves: Set<TransitionPlan.Move>?
         var t: SetTransition?
         if case .set = source, let si = next.setIndex, si > 0 {
-            t = app.setModel.file.transitions[safe: si - 1]
+            t = playingSet.transitions[safe: si - 1]
             bars = bars ?? t?.bars
             moves = t?.moveSet
         }
@@ -609,7 +613,7 @@ final class Autopilot {
     private var wantsInterludes: Bool {
         guard mashups == .throughout, style != .full, app.stems.isOn else { return false }
         if case .set(.guide) = source { return false }
-        if case .set(.asWritten) = source { return app.setModel.file.mashups == MashupMode.throughout.rawValue }
+        if case .set(.asWritten) = source { return playingSet.mashups == MashupMode.throughout.rawValue }
         return true
     }
 
@@ -937,14 +941,18 @@ final class Autopilot {
             app.message(seed == nil ? "No tracks fit that goal." : "No tracks follow on from \(seed!.title) yet: try again once more of the library is analysed.")
             return
         }
-        guard app.setModel.new() else { return }
         let name = !request.isEmpty ? String(request.prefix(60)) : seed.map { "From \($0.title)" } ?? preset?.name ?? "AI set"
-        app.setModel.rename(name)
-        app.setModel.add(tracks)
-        app.setModel.setGoal(goal)
-        app.setModel.setMixStyle(style)
-        app.workspace = .set
-        app.message("A \(tracks.count)-track set: edit it, save it, play it.")
+        let replaced = !app.setModel.isEmpty && app.setModel.fileURL == nil
+        app.setModel.replace(with: tracks, name: name, goal: goal, style: style)
+        // A set playing gives way to the new one: it's mixed in from the track playing now.
+        if running, case let .set(how) = source {
+            if how != .guide { stop() }
+            start(.set(how))
+            app.message("A \(tracks.count)-track set, playing next\(replaced ? ": Undo (⌘Z) in the Set workspace brings the last one back" : "").")
+        } else {
+            app.workspace = .set
+            app.message("A \(tracks.count)-track set: edit it, save it, play it\(replaced ? ". Undo (⌘Z) brings the last one back" : "").")
+        }
     }
 }
 

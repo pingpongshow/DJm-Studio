@@ -191,6 +191,44 @@ final class SetModel {
         Task { await app.prioritize(playable.filter { !$0.isAnalysed }.map(\.id)) }
     }
 
+    /// Empties the set (Undo brings its tracks back).
+    func clear() {
+        guard !file.tracks.isEmpty else { return }
+        change { f in
+            f.tracks = []
+            f.transitions = []
+            f.goal = nil
+        }
+        selection = nil
+        missing = []
+    }
+
+    /// Puts a newly built set in place of the open one, never refused: an unsaved set is
+    /// replaced in one step that Undo takes back, a saved one is saved first.
+    func replace(with tracks: [DJTrack], name: String, goal: SetGoal?, style: MixStyle?) {
+        let playable = tracks.filter(\.playable)
+        guard !playable.isEmpty else { return }
+        if fileURL != nil {
+            if dirty { _ = save() }
+            fileURL = nil
+            undoStack = []
+            redoStack = []
+        }
+        for t in playable { info[t.id] = t }
+        change { f in
+            f = SetFile()
+            f.serverID = app.session.server?.id
+            f.serverName = app.session.server?.name
+            f.name = name
+            f.tracks = playable.map(SetTrack.init)
+            f.goal = goal
+            f.mixStyle = style?.rawValue
+        }
+        selection = nil
+        missing = []
+        Task { await app.prioritize(playable.filter { !$0.isAnalysed }.map(\.id)) }
+    }
+
     func remove(at i: Int) {
         guard file.tracks.indices.contains(i) else { return }
         change { $0.tracks.remove(at: i) }
@@ -256,9 +294,22 @@ final class SetModel {
 
     // MARK: Files
 
-    /// Starts an empty set; false if the person kept the open one (cancelled saving it).
+    /// Starts an empty set; false if the person kept the open one (cancelled saving it). While
+    /// music plays nothing is asked (a dialog would hold up the mix): an unsaved set is put
+    /// aside in a step Undo takes back.
     @discardableResult
     func new() -> Bool {
+        if dirty, !file.tracks.isEmpty, fileURL == nil, app.decks.contains(where: \.playing) {
+            change { f in
+                f = SetFile()
+                f.serverID = app.session.server?.id
+                f.serverName = app.session.server?.name
+            }
+            selection = nil
+            missing = []
+            app.message("A new set: Undo (⌘Z) brings the last one back.")
+            return true
+        }
         guard confirmDiscard() else { return false }
         file = SetFile()
         file.serverID = app.session.server?.id
