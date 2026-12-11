@@ -15,7 +15,7 @@ final class StemsModel {
         var name: String {
             switch self {
             case .memory: "Only while they're needed"
-            case .untilQuit: "Until Marquee DJ quits"
+            case .untilQuit: "Until DJm Studio quits"
             case .folder: "In a folder"
             }
         }

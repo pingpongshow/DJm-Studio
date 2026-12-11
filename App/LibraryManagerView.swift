@@ -27,7 +27,7 @@ struct LocalLibraryIntro: View {
         VStack(spacing: 16) {
             Image(systemName: "desktopcomputer").font(.system(size: 42)).foregroundStyle(Theme.gold)
             Text("Music on this Mac").font(.title2.weight(.semibold))
-            Text("Add folders with your music and Marquee DJ finds every track in them, reads their tags and artwork, and analyses each one here — tempo and beat grid, key, energy, sections, mix points and loudness — so suggestions, sets and Autopilot work with or without a Marquee server. New files are picked up as they arrive.")
+            Text("Add folders with your music and DJm Studio finds every track in them, reads their tags and artwork, and analyses each one here — tempo and beat grid, key, energy, sections, mix points and loudness — so suggestions, sets and Autopilot work with or without a Marquee server. New files are picked up as they arrive.")
                 .multilineTextAlignment(.center).foregroundStyle(Theme.muted).frame(maxWidth: 520)
             Button("Add a Folder…") { app.local.addFolders(); if app.localOn { Task { await app.localReady() } } }
                 .keyboardShortcut(.defaultAction)

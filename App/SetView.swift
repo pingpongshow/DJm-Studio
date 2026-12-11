@@ -70,7 +70,7 @@ struct SetView: View {
                 .disabled(set.isEmpty || !stems.canPrepareSet)
                 .help(stems.canPrepareSet
                       ? "Separate every track of the set into stems now, on this Mac, and keep them on disk so they're ready when it plays"
-                      : "Stems for a set are kept on disk: in Settings → Stems, keep them until Marquee DJ quits or in a folder")
+                      : "Stems for a set are kept on disk: in Settings → Stems, keep them until DJm Studio quits or in a folder")
         }
     }
 

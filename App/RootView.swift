@@ -42,7 +42,7 @@ struct SignInView: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "dial.medium.fill").font(.system(size: 44)).foregroundStyle(Theme.gold)
-            Text("Marquee DJ").font(.largeTitle.weight(.semibold))
+            Text("DJm Studio").font(.largeTitle.weight(.semibold))
             if app.session.state == .noServer { serverStep } else { signInStep }
             if let error { Text(error).foregroundStyle(Theme.red).multilineTextAlignment(.center) }
             if inSheet {
@@ -51,7 +51,7 @@ struct SignInView: View {
                 Divider().padding(.top, 6)
                 VStack(spacing: 6) {
                     Text("No Marquee server?").font(.headline)
-                    Text("Use the music in folders on this Mac. Marquee DJ analyses it here, and you can connect a server later in Settings.")
+                    Text("Use the music in folders on this Mac. DJm Studio analyses it here, and you can connect a server later in Settings.")
                         .font(.callout).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                     Button("Use Music on This Mac…") {
                         app.local.addFolders()
@@ -200,7 +200,7 @@ struct MainView: View {
         }
         .toolbar { MainToolbar() }
         .sheet(isPresented: Bindable(app).buildingSet) { BuildSetSheet() }
-        .navigationTitle(app.setModel.fileURL == nil && app.setModel.isEmpty ? "Marquee DJ" : app.setModel.file.name)
+        .navigationTitle(app.setModel.fileURL == nil && app.setModel.isEmpty ? "DJm Studio" : app.setModel.file.name)
         .onAppear {
             // Deck keys work wherever keyboard focus is, except while typing in a text field.
             keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in handleKey(e) ? nil : e }
@@ -485,7 +485,7 @@ struct TipsOverlay: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Welcome to Marquee DJ").font(.title3.weight(.semibold))
+            Text("Welcome to DJm Studio").font(.title3.weight(.semibold))
             Label("Drag a track from the browser onto a deck, or double-click it.", systemImage: "square.and.arrow.down")
             Label("The waveforms show beats, bars, sections and your cues; the playhead is in the middle.", systemImage: "waveform")
             Label("AI in the toolbar: Assist suggests tracks and plans transitions (in gold); Autopilot DJs for you.", systemImage: "sparkles")

@@ -44,7 +44,7 @@ private struct AudioSettings: View {
                 Text("FLAC (lossless, smaller)").tag(MixEngine.RecordingFormat.flac)
                 Text("AAC 256 kbps").tag(MixEngine.RecordingFormat.aac)
             }
-            Text("Recordings are saved beside the open set, or in Music → Marquee DJ Recordings, with a tracklist.")
+            Text("Recordings are saved beside the open set, or in Music → DJm Studio Recordings, with a tracklist.")
                 .font(.caption).foregroundStyle(Theme.muted)
         }
         .formStyle(.grouped)
@@ -150,7 +150,7 @@ private struct StemSettings: View {
     private var caption: String {
         switch app.stems.keep {
         case .memory: "Stems are held in memory only while a track is on a deck or lined up next, and made again if it comes back."
-        case .untilQuit: "Stems are kept on this Mac (about 70 MB a track, as FLAC) so a track that comes back loads them at once, and removed when Marquee DJ quits."
+        case .untilQuit: "Stems are kept on this Mac (about 70 MB a track, as FLAC) so a track that comes back loads them at once, and removed when DJm Studio quits."
         case .folder: "Stems are kept in this folder as FLAC (about 70 MB a track), one folder per track, so a set you play again has them at once. The longest unused go first when it's full."
         }
     }

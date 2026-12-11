@@ -303,7 +303,7 @@ final class SetModel {
             let dec = JSONDecoder()
             dec.dateDecodingStrategy = .iso8601
             var f = try dec.decode(SetFile.self, from: data)
-            if f.version > 1 { app.message("This set was saved by a newer Marquee DJ; some of it may not show.") }
+            if f.version > 1 { app.message("This set was saved by a newer DJm Studio; some of it may not show.") }
             f.version = 1
             file = f
             normalise()

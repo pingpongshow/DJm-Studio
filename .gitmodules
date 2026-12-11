@@ -1,0 +1,4 @@
+[submodule "Marquee"]
+	path = Marquee
+	url = https://github.com/pingpongshow/marquee.git
+	shallow = true

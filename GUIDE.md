@@ -1,6 +1,6 @@
-# Marquee DJ (optional)
+# DJm Studio
 
-Marquee DJ is a Mac app for mixing your music like a DJ. You can mix by hand on two or four decks, let the AI suggest what comes next, or switch on Autopilot and let it DJ a whole set. It plays your Marquee music library, the music in folders on your Mac, or both, so you don't need a Marquee server to use it (see [Music on this Mac](#music-on-this-mac)). It's optional: nothing in Marquee needs it. On a Marquee server it's off until an admin turns it on.
+DJm Studio (formerly Marquee DJ) is a Mac app for mixing your music like a DJ. You can mix by hand on two or four decks, let the AI suggest what comes next, or switch on Autopilot and let it DJ a whole set. It plays your Marquee music library, the music in folders on your Mac, or both, so you don't need a Marquee server to use it (see [Music on this Mac](#music-on-this-mac)). With a [Marquee](https://github.com/pingpongshow/marquee) server, it's off until an admin turns it on.
 
 The app is in English for now.
 
@@ -43,7 +43,7 @@ Only needed for a Marquee server's music. An admin turns it on in **Settings →
 
 - **Who can use it:** admins always can. Anyone else needs **Can use the DJ app** turned on in **Settings → Users**, under the person's permissions. Kids' profiles can't use it.
 - **The analysis:** while the DJ app is on, the server analyses every track, newest first. It runs in the maintenance window and after scans. A track someone loads in the app goes to the front of the queue, so it's ready in moments. The card shows how many tracks are done, how many couldn't be read, and how many are in formats the app can't play (**Show** lists them).
-- **How long it takes:** Soundprint analyses as many tracks at once as the server has CPU threads, less two, at low priority so streaming and transcoding come first. A large library still takes some hours the first time. To leave more of the CPU free, set `SOUNDPRINT_DJ_WORKERS` on the Soundprint container to a lower number (see [Install](install.md)).
+- **How long it takes:** Soundprint analyses as many tracks at once as the server has CPU threads, less two, at low priority so streaming and transcoding come first. A large library still takes some hours the first time. To leave more of the CPU free, set `SOUNDPRINT_DJ_WORKERS` on the Soundprint container to a lower number (see [Marquee's install guide](https://github.com/pingpongshow/marquee/blob/main/guide/install.md)).
 - **Long tracks are skipped:** tracks over 15 minutes, such as hour-long nature or sleep recordings, aren't analysed and count among those that couldn't be read. Analysing one takes a great deal of memory, and they aren't tracks you'd mix. `SOUNDPRINT_DJ_MAX_MINUTES` on the Soundprint container changes the limit (`0` analyses every length).
 - **Smart mixes use the same analysis:** **Settings → Music → Smart mixes and crossfades** runs this analysis even with the DJ app off. With both on, it runs once.
 - **Deleting data:** **Delete DJ analysis** clears every track's analysis, which is worked out again while the DJ app is on. People's cues and loops are kept. **Delete everyone's cues** removes all hot cues, loops and beat grid corrections, and can't be undone.
@@ -52,9 +52,11 @@ Your music files are never changed. The analysis lives in Marquee's database.
 
 ## Install and sign in
 
-Download `Marquee-DJ-<version>.dmg` from the [releases page](https://github.com/pingpongshow/marquee/releases) (the newest release that includes it), open it and drag **Marquee DJ** to Applications. You can also [build it from source](../README.md#building-from-source).
+Download `DJm-Studio-<version>.dmg` from the [releases page](https://github.com/pingpongshow/DJm-Studio/releases), open it and drag **DJm Studio** to Applications. You can also [build it from source](README.md#building-from-source).
 
-The app is signed but not notarised by Apple, so the first time you open it macOS says it can't check it. Open **System Settings → Privacy & Security**, scroll down to the message about Marquee DJ, click **Open Anyway** and confirm. After that it opens normally.
+**Coming from Marquee DJ:** DJm Studio is the same app under a new name, now developed apart from Marquee (Marquee's releases up to 1.16.1 included it as `Marquee-DJ-<version>.dmg`). Your sign-in, library, sets, cues, stems, samples, MIDI mappings and settings carry over. Recordings move from **Music → DJm Studio Recordings** to **Music → DJm Studio Recordings** the first time you record. Sets keep their `.marqueedjset` files. Once DJm Studio is working, you can delete Marquee DJ from Applications.
+
+The app is signed but not notarised by Apple, so the first time you open it macOS says it can't check it. Open **System Settings → Privacy & Security**, scroll down to the message about DJm Studio, click **Open Anyway** and confirm. After that it opens normally.
 
 When it opens:
 
@@ -187,7 +189,7 @@ Each deck has two beat effects, in the **FX 1** and **FX 2** rows under its loop
 
 ## Stems
 
-Stems split a track into its **vocals**, **melody**, **bass** and **drums**, so you can mute or bring back each one on its own. Marquee DJ makes them on your Mac, on its graphics chip, with the Demucs model: a 4-minute track takes about 8 seconds on an M2 Max. Nothing is sent to the server or added to your library.
+Stems split a track into its **vocals**, **melody**, **bass** and **drums**, so you can mute or bring back each one on its own. DJm Studio makes them on your Mac, on its graphics chip, with the Demucs model: a 4-minute track takes about 8 seconds on an M2 Max. Nothing is sent to the server or added to your library.
 
 - **Which tracks:** the tracks on the decks, then the ones Autopilot has lined up next, in the order they'll play. A deck plays the track as normal until its stems are ready, and the **STEMS** row under its transport shows how far along they are.
 - **Muting:** click **VOCALS**, **MELODY**, **BASS** or **DRUMS** to mute that part, and again to bring it back. ⌥-click one to hear only that part, and ⌥-click it again for all of them. A muted part fades out over a hundredth of a second, so it doesn't click. Loading a new track brings all four back.
@@ -198,7 +200,7 @@ Stems split a track into its **vocals**, **melody**, **bass** and **drums**, so 
 **Settings → Stems** turns stems off, and sets how long they're kept:
 
 - **Only while they're needed:** in memory while a track is on a deck or lined up next, and made again if it comes back.
-- **Until Marquee DJ quits** (the default): kept on the Mac as FLAC (about 70 MB a track) so a track that comes back has them at once, and removed when the app quits.
+- **Until DJm Studio quits** (the default): kept on the Mac as FLAC (about 70 MB a track) so a track that comes back has them at once, and removed when the app quits.
 - **In a folder:** kept in a folder you choose, such as one on an external drive, one folder per track, up to the size you set. The longest unused go first when it's full.
 
 ## Mashups
@@ -347,7 +349,7 @@ A set is the DJ app's own document: its tracks in order, the transitions between
 **Record** in the toolbar, or ⌘R, records the master output.
 
 - **Formats:** WAV, FLAC or AAC 256 kbps (**Settings → Audio**).
-- **Where:** beside the open set, or in **Music → Marquee DJ Recordings**.
+- **Where:** beside the open set, or in **Music → DJm Studio Recordings**.
 - **Tracklist:** a text tracklist with times and a CUE sheet are saved beside the recording when you stop.
 
 ## Controllers

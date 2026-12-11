@@ -152,7 +152,7 @@ final class StemTests: XCTestCase {
         XCTAssertGreaterThan(db, 15)
     }
 
-    // MARK: Against PyTorch (needs DJ/Models from make-stems-model.py --check)
+    // MARK: Against PyTorch (needs Models from make-stems-model.py --check)
 
     private var models: URL { URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "Models") }
 
