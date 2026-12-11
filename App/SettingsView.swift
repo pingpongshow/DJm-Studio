@@ -184,7 +184,7 @@ private struct MIDISettings: View {
                     Text("Transport, hot cues, loops, beat jump, jog wheels (touch the top to scratch), tempo, mixer, browse and load, with the button lights. Anything you map yourself below wins.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 } else {
-                    Text("Built in: " + ControllerPreset.all.map(\.name).joined(separator: ", ") + ". Plug one in and it's mapped; any other controller can be mapped below.")
+                    Text("Built in: " + ControllerPreset.all.map(\.name).sorted().joined(separator: ", ") + ". Plug one in and it's mapped; any other controller can be mapped below.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 Toggle("Reverse tempo faders", isOn: $midi.reversePitch)

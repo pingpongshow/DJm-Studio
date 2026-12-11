@@ -12,7 +12,7 @@ DJm Studio was **Marquee DJ**, part of [Marquee](https://github.com/pingpongshow
 - **Autopilot and Assist:** suggestions for what mixes next, or a whole set DJed to a goal you pick or describe in words. Transitions land on phrases and use bass swaps, stem blends, mashups, echo outs and drop swaps that cut on the one. You can hear the next transition in your headphones before it happens.
 - **Your music, analysed:** tempo, beat grid, key, energy, sections, vocals and mix points, worked out on the Mac for music in folders, or by a Marquee server for its library.
 - **Track prep, sets and recording:** fix beat grids and name cues, save and edit sets with each transition's moves, see a set's energy and keys, and record mixes with a tracklist.
-- **Controllers:** ready-made mappings for popular DJ controllers, and MIDI learn for any control.
+- **Controllers:** ready-made mappings for 37 DJ controllers from Pioneer, Numark, Hercules, Denon DJ, Reloop, Roland, Behringer, Korg and Allen & Heath, and MIDI learn for any control.
 - **Playing out:** a full-screen performance layout, four-channel audio interfaces for headphone cueing, and playing on when the server drops out.
 
 The [guide](GUIDE.md) explains all of it.

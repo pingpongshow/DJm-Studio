@@ -189,7 +189,7 @@ final class MIDIController {
             led(l.play, d.playing)
             led(l.cue, d.hasTrack && !d.playing)
             led(l.sync, d.syncOn)
-            led(l.headphones, d.cue)
+            if let h = l.headphones { led(h, d.cue) }
             for (k, pad) in l.pads.enumerated() { led(pad, d.pads[k + 1] != nil) }
         }
     }
@@ -255,6 +255,7 @@ final class MIDIController {
     private func received(_ m: (UInt8, UInt8, UInt8)) {
         let kind = m.0 & 0xF0
         let channel = m.0 & 0x0F
+        if kind == 0xE0 { return receivedPitchBend(channel, m) }
         guard kind == 0x90 || kind == 0x80 || kind == 0xB0 else { return }
         let key = "\(kind == 0xB0 ? "cc" : "note"):\(channel):\(m.1)"
         lastMessage = key
@@ -283,6 +284,27 @@ final class MIDIController {
         guard let action = p.mappings[key] else { return }
         if kind == 0xB0 { high[key] = m.2 }
         perform(action, pressed: pressed, value: Double(m.2) / 127, raw: m.2, isCC: kind == 0xB0, preset: p)
+    }
+
+    /// Pitch-bend: one 14-bit control a channel, which some controllers send for their tempo
+    /// faders.
+    private func receivedPitchBend(_ channel: UInt8, _ m: (UInt8, UInt8, UInt8)) {
+        let key = "pb:\(channel)"
+        lastMessage = key
+        if let a = learning {
+            mappings = mappings.filter { $0.value != a }
+            mappings[key] = a
+            learning = nil
+            save()
+            app.message("“\(a.name)” is on \(key).")
+            return
+        }
+        let v = Double(Int(m.2) << 7 | Int(m.1)) / 16383
+        if let action = mappings[key] {
+            perform(action, pressed: false, value: v, raw: m.2, isCC: true, preset: nil)
+        } else if usePresets, let p = preset, let action = p.mappings[key] {
+            perform(action, pressed: false, value: v, raw: m.2, isCC: true, preset: p)
+        }
     }
 
     /// A jog wheel's or encoder's step: −63…63.
@@ -325,7 +347,7 @@ final class MIDIController {
             if s > 0 { deck(i)?.doubleLoop() } else if s < 0 { deck(i)?.halveLoop() }
         case let .trim(i): deck(i)?.trim = (value * 2 - 1) * 12
         case .cueMix: app.cueMix = value
-        case .browse: app.library.browse(by: Int(steps(raw, from64: false)))
+        case .browse: app.library.browse(by: Int(steps(raw, from64: p?.browseFrom64 ?? false)))
         case let .loadSelected(i): if pressed || (isCC && raw > 63) { app.library.loadSelected(on: i) }
         case let .volume(i): deck(i)?.touched(.volume(i)); deck(i)?.volume = value
         case let .low(i): deck(i)?.touched(.low(i)); deck(i)?.low = value * 2 - 1

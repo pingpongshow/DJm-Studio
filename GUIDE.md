@@ -358,12 +358,19 @@ A set is the DJ app's own document: its tracks in order, the transitions between
 
 These controllers are mapped as soon as they're plugged in, with no setup:
 
-- Pioneer DDJ-FLX4
-- Pioneer DDJ-400
-- Numark Mixtrack Platinum FX (four decks, with its deck buttons)
-- Numark Mixtrack Pro FX
-- Hercules DJControl Inpulse 300
-- Hercules DJControl Inpulse 500
+- **Pioneer:** DDJ-FLX4, DDJ-400, DDJ-200, DDJ-SB, DDJ-SB2, DDJ-SB3 and DDJ-SX, and the CDJ-2000, CDJ-850 and CDJ-350 in MIDI mode
+- **Numark:** Mixtrack Platinum FX (four decks, with its deck buttons), Mixtrack Pro FX, Mixtrack Platinum, Mixtrack 3 and Mixtrack Pro 3, Party Mix, DJ2GO2 Touch, NS4FX, NS6II and Mixstream Pro
+- **Hercules:** DJControl Inpulse 200, 300 and 500, Starlight, MIX and Compact
+- **Denon DJ:** MC7000, MC6000MK2 and MC4000
+- **Reloop:** Mixage, Beatmix 2 MK2, Beatmix 4 MK2, Terminal Mix 2 and Terminal Mix 4
+- **Others:** Roland DJ-505, Behringer CMD Studio 4a, Korg KAOSS DJ, and the Allen & Heath Xone K2 in its standard layout (MIDI channel 15)
+
+Some only partly:
+
+- **CDJs:** set each player's MIDI channel to 1 for deck 1 and 2 for deck 2 (the CDJ-2000 and CDJ-850 also take 3 and 4). The CDJ-350's jog wheel nudges but can't scratch.
+- **Mixstream Pro:** its jog wheels aren't mapped.
+- **Party Mix and DJControl Compact:** their wheels nudge but can't scratch.
+- **Effects:** an effect section that's shared between decks isn't mapped. Learn its controls on the app's effects instead.
 
 **What's mapped:**
 
@@ -389,11 +396,11 @@ The button and pad lights follow the decks.
 - **Reverse tempo faders:** use this if moving the fader changes the tempo the wrong way.
 - **Scratch sensitivity:** how far the record moves with the wheel.
 
-The makers don't publish MIDI lists for these models, so the mappings follow the open-source Mixxx project's mappings for them. If a control doesn't do what it should, map it yourself (below): your own mapping always wins.
+The makers don't publish MIDI lists for most of these models, so the mappings follow the open-source [Mixxx](https://mixxx.org) project's mappings for them. They haven't all been tried on the hardware. If a control doesn't do what it should, map it yourself (below): your own mapping always wins. If the tempo faders work backwards, turn on **Reverse tempo faders**.
 
 ### Any other controller
 
-Right-click any control in the window (a button, knob, fader, pad, an effect control, or the toolbar's pause button) and choose **Learn MIDI**, then move the control on your controller. **Settings → MIDI** lists your mappings and the last control moved, and the trash button removes one. Mappings are saved on this Mac.
+Right-click any control in the window (a button, knob, fader, pad, an effect control, or the toolbar's pause button) and choose **Learn MIDI**, then move the control on your controller. Buttons, knobs, faders and pitch-bend faders can all be learned. **Settings → MIDI** lists your mappings and the last control moved, and the trash button removes one. Mappings are saved on this Mac.
 
 ## Keyboard shortcuts
 

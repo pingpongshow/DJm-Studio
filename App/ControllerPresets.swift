@@ -2,8 +2,8 @@ import Foundation
 
 /// Ready-made mappings for popular controllers (DJ-7), used when one is plugged in: no MIDI
 /// learn needed. The numbers come from the controllers' mappings in the open-source Mixxx
-/// project (the makers don't publish MIDI lists for these models). Anything learned by hand
-/// wins over them.
+/// project (most makers don't publish MIDI lists). Anything learned by hand wins over them.
+/// More are in ControllerLibrary.swift.
 struct ControllerPreset: Identifiable {
     let id: String
     let name: String
@@ -24,9 +24,14 @@ struct ControllerPreset: Identifiable {
     /// Sent when the controller is found, and (for some) every 200 ms to keep it talking.
     let hello: [[UInt8]]
     let keepAlive: [UInt8]?
+    /// The library encoder counts from 64 (64 = still) rather than in two's complement.
+    var browseFrom64 = false
 
     struct DeckLEDs {
-        var play, cue, sync, headphones: (UInt8, UInt8)
+        var play, cue, sync: (UInt8, UInt8)
+        /// None on a controller without a headphones button.
+        var headphones: (UInt8, UInt8)?
+        /// As many as the controller has (hot cue 1 first).
         var pads: [(UInt8, UInt8)]
     }
 }
@@ -35,7 +40,13 @@ private func note(_ ch: Int, _ n: Int) -> String { "note:\(ch):\(n)" }
 private func cc(_ ch: Int, _ n: Int) -> String { "cc:\(ch):\(n)" }
 
 extension ControllerPreset {
-    static let all: [ControllerPreset] = [pioneer("DDJ-FLX4", keepAlive: [0xF0, 0x00, 0x40, 0x05, 0x00, 0x00, 0x04, 0x05, 0x00, 0x50, 0x02, 0xF7]),
+    /// Every preset, the most specific port names first ("Mixtrack Platinum FX" before
+    /// "Mixtrack Platinum"), since the first that matches a controller is used.
+    static let all: [ControllerPreset] = (builtIn + library).sorted {
+        ($0.match.map(\.count).max() ?? 0) > ($1.match.map(\.count).max() ?? 0)
+    }
+
+    static let builtIn: [ControllerPreset] = [pioneer("DDJ-FLX4", keepAlive: [0xF0, 0x00, 0x40, 0x05, 0x00, 0x00, 0x04, 0x05, 0x00, 0x50, 0x02, 0xF7]),
                                          pioneer("DDJ-400", hello: [[0xF0, 0x00, 0x40, 0x05, 0x00, 0x00, 0x02, 0x06, 0x00, 0x03, 0x01, 0xF7]]),
                                          numark("Mixtrack Platinum FX", decks: 4), numark("Mixtrack Pro FX", decks: 2),
                                          hercules("DJControl Inpulse 300", ticks: 248, fine: false),
