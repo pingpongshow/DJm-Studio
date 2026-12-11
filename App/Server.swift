@@ -70,6 +70,19 @@ extension AppSession {
         }
     }
 
+    /// Every track's fingerprint, by id (DJ-3); nil from servers before 1.17, which can't give them.
+    func djTrackVersions() async throws -> [Int64: Int64]? {
+        switch try await dj.djTrackVersions() {
+        case let .ok(ok):
+            let v = try ok.body.json
+            return Dictionary(zip(v.ids, v.versions), uniquingKeysWith: { a, _ in a })
+        case let .forbidden(e): throw DJError((try? e.body.json.message) ?? "The DJ app can't be used with this server.")
+        // A server before 1.17 reads "versions" as a track id (400), or doesn't know the path.
+        case .undocumented: return nil
+        default: throw DJError("The server didn't answer as expected.")
+        }
+    }
+
     func djTrack(_ id: Int64) async throws -> DJDetail {
         switch try await dj.djTrack(path: .init(itemId: id)) {
         case let .ok(ok): return try ok.body.json
