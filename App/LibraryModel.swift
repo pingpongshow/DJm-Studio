@@ -109,6 +109,11 @@ final class LibraryModel {
     var source: LibrarySource = .library { didSet { if source != oldValue { Task { await reload() } } } }
     /// The person picked the list (so the server coming online doesn't switch away from it).
     @ObservationIgnored var cameFromPerson = false
+    /// The list is a smart crate of the server's music.
+    var showsServerCrate: Bool {
+        guard case let .crate(id) = source, let c = crates.first(where: { $0.id == id }) else { return false }
+        return c.isSmart && c.onMac != true
+    }
     /// The list shows tracks on this Mac (which a scan or an analysis changes).
     var showsMac: Bool {
         switch source {
@@ -206,6 +211,8 @@ final class LibraryModel {
             if !search.trimmingCharacters(in: .whitespaces).isEmpty { q.q = search }
             switch source {
             case .library:
+                // The list kept on this Mac comes whole; until there is one, a first page.
+                if app.serverLibrary.ready { q.limit = nil }
                 let r = try await app.djTracks(q, onMac: false)
                 guard gen == generation else { return }
                 tracks = r.items
@@ -229,7 +236,7 @@ final class LibraryModel {
                 if let crate = crates.first(where: { $0.id == id }), let rules = crate.rules {
                     var rq = rules.query(sort: sort, descending: descending)
                     if let s = q.q { rq.q = s }
-                    if crate.onMac == true { rq.limit = nil }
+                    if crate.onMac == true || app.serverLibrary.ready { rq.limit = nil }
                     let r = try await app.djTracks(rq, onMac: crate.onMac == true)
                     guard gen == generation else { return }
                     tracks = r.items
@@ -284,6 +291,9 @@ final class LibraryModel {
 
     /// The next page of the library or a smart crate (nil for lists loaded whole).
     private func nextQuery() -> TrackQuery? {
+        // The list kept on this Mac has it all; while it's first being fetched the browser
+        // shows a page and follows once it's in (rather than fetching it all twice).
+        if app?.serverLibrary.ready == true || app?.serverLibrary.syncing == true { return nil }
         var q: TrackQuery
         switch source {
         case .library:

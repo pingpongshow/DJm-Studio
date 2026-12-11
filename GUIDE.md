@@ -434,6 +434,8 @@ Choose any output the Mac offers in the toolbar or **Settings → Audio**: the b
 
 ## Storage and playing offline
 
+**The library list:** the server's track list is kept on this Mac, so the browser shows it at once rather than loading it every time the app starts. Search and sorting work on that copy. The app checks with the server every 10 minutes and fetches only the tracks that are new or changed, and drops the ones that are gone. Once a day it fetches the whole list, which also brings the energy levels up to date. The first time with a server, the whole list is fetched once (the count shows how far it's got). With a Marquee server before 1.17, the app fetches the whole list in the background once an hour instead.
+
 Tracks are downloaded whole before they play, so a playing deck never depends on the network. They're kept in a cache on the Mac, 20 GB by default. **Settings → Storage** shows how much is used, changes the limit and clears it. Autopilot keeps its next tracks downloaded, so it plays on if the server drops out. It just can't choose new tracks until the server is back.
 
 Stems are kept as **Settings → Stems** says (see [Stems](#stems)), separately from the downloaded tracks.

@@ -130,6 +130,11 @@ struct TrackTable: View {
                     ProgressView().controlSize(.mini)
                     Text("\(lib.tracks.count) of \(lib.total)").foregroundStyle(Theme.muted).font(.caption.monospacedDigit())
                         .help("Loading the rest of the list")
+                } else if app.serverLibrary.syncing && !app.serverLibrary.ready && !lib.showsMac {
+                    // The first time with this server: its whole list comes once, then is kept on this Mac.
+                    ProgressView().controlSize(.mini)
+                    Text("\(lib.tracks.count) of \(lib.total)").foregroundStyle(Theme.muted).font(.caption.monospacedDigit())
+                        .help("Fetching the library once; after this it's kept on this Mac and only changes are fetched")
                 } else {
                     Text("\(lib.total)").foregroundStyle(Theme.muted).font(.caption.monospacedDigit())
                 }

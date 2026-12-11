@@ -45,6 +45,8 @@ final class AppModel {
     let library: LibraryModel
     /// The music on this Mac (DJ-5): used with or without a Marquee server.
     let local = LocalLibrary()
+    /// The server's track list, kept on this Mac (DJ-3).
+    let serverLibrary = ServerLibrary()
     let history = PlayHistory()
     private(set) var setModel: SetModel!
     private(set) var autopilot: Autopilot!
@@ -208,6 +210,7 @@ final class AppModel {
         stems = StemsModel(app: self)
         sampler = SamplerModel(app: self)
         library.app = self
+        serverLibrary.app = self
         engine.crossfaderCurve.value = crossfaderSharp ? 1 : 0
         reloadOutputs()
         AudioDevices.observe { Task { @MainActor in self.reloadOutputs() } }
@@ -310,6 +313,11 @@ final class AppModel {
             statusError = nil
             if serverReady {
                 startEngineIfNeeded()
+                if let server = session.server?.id, let me = session.me?.id {
+                    // The list kept on this Mac shows at once; it's checked against the server now and then.
+                    await serverLibrary.open(server: server, user: me)
+                    serverLibrary.syncIfDue()
+                }
                 if !wasReady {
                     // The server's music joins this Mac's: show it, and count its genres in.
                     if library.source == .mac && !library.cameFromPerson { library.source = .library }
@@ -336,6 +344,7 @@ final class AppModel {
 
     private func signedOutOrChanged() {
         status = nil
+        serverLibrary.close()
         guard local.enabled else {
             for d in decks { d.eject() }
             genres = nil
@@ -580,8 +589,13 @@ final class AppModel {
     // MARK: Dragging tracks
 
     /// Tracks the window knows about, by id (for drops).
+    /// The server's list changed (tracks added, changed or gone): lists from it follow.
+    func serverLibraryChanged() {
+        if !library.showsMac || library.showsServerCrate { Task { await library.refresh() } }
+    }
+
     func knownTrack(_ id: Int64) -> DJTrack? {
-        library.track(id) ?? suggestions.first { $0.track.id == id }?.track
+        library.track(id) ?? serverLibrary.track(id) ?? suggestions.first { $0.track.id == id }?.track
             ?? autopilot.queue.first { $0.id == id }?.track ?? setModel.info[id]
     }
 

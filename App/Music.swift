@@ -22,6 +22,7 @@ extension AppModel {
     func djTracks(_ q: TrackQuery, onMac: Bool) async throws -> (items: [DJTrack], total: Int) {
         if onMac { return local.list(q) }
         guard serverReady else { return ([], 0) }
+        if serverLibrary.ready { return serverLibrary.list(q) }
         return try await session.djTracks(q)
     }
 
@@ -38,7 +39,17 @@ extension AppModel {
             q.sort = nil
             for t in local.list(q).items { byID[t.id] = t }
         }
-        let theirs = ids.filter { !Self.isLocal($0) }
+        var theirs = ids.filter { !Self.isLocal($0) }
+        if !theirs.isEmpty && serverReady && serverLibrary.ready {
+            // From the list kept on this Mac; any it hasn't caught up with yet come from the server.
+            var q = query
+            q.ids = theirs.map(String.init).joined(separator: ",")
+            q.limit = nil
+            q.offset = nil
+            q.sort = nil
+            for t in serverLibrary.list(q).items { byID[t.id] = t }
+            theirs = theirs.filter { serverLibrary.track($0) == nil }
+        }
         if !theirs.isEmpty && serverReady {
             for chunk in stride(from: 0, to: theirs.count, by: 400).map({ Array(theirs[$0..<min($0 + 400, theirs.count)]) }) {
                 var q = query
