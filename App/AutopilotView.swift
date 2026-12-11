@@ -295,7 +295,7 @@ struct MashupPicker: View {
                  : app.mashups != .off && app.autopilot.style == .full ? "\(app.mashups.explanation) Not with Full tracks: choose Club or Quick mix."
                  : app.mashups.explanation)
                 .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
-            if app.autopilot.running, case .set = app.autopilot.source, let m = MashupMode(rawValue: app.setModel.file.mashups ?? ""), m != app.mashups {
+            if app.autopilot.running, case .set = app.autopilot.source, case let m = app.autopilot.mashups, m != app.mashups {
                 Text("The set playing has its own: \(m.name).").font(.caption).foregroundStyle(Theme.gold)
             }
         }
@@ -315,7 +315,7 @@ struct MixStylePicker: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             Text(app.mixStyle.explanation).font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
-            if app.autopilot.running, case .set = app.autopilot.source, let m = MixStyle(rawValue: app.setModel.file.mixStyle ?? ""), m != app.mixStyle {
+            if app.autopilot.running, case .set = app.autopilot.source, case let m = app.autopilot.style, m != app.mixStyle {
                 Text("The set playing uses its own style: \(m.name).").font(.caption).foregroundStyle(Theme.gold)
             }
         }

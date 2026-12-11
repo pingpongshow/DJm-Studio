@@ -36,6 +36,9 @@ struct SetView: View {
             Spacer()
             SetFileButtons(set: set)
             Divider().frame(height: 18)
+            Button { set.clear() } label: { Label("Clear", systemImage: "trash") }
+                .disabled(set.isEmpty)
+                .help("Take every track out of the set (Undo brings them back)")
             Button { set.undo() } label: { Image(systemName: "arrow.uturn.backward") }.disabled(!set.canUndo).help("Undo")
             Button { set.redo() } label: { Image(systemName: "arrow.uturn.forward") }.disabled(!set.canRedo).help("Redo")
             Button("Build with AI…") { app.buildSet(from: nil) }
